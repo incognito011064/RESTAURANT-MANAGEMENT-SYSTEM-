@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+}
+
+:root {
+    --rf-ink: #0b0b0c;
+    --rf-surface: #141416;
+    --rf-surface-raised: #1e1e22;
+    --rf-gold: #e5a638;
+    --rf-gold-dark: #c68223;
+    --rf-muted: #a1a1aa;
+    --rf-line: rgba(229, 166, 56, .15);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--rf-ink); color: #fff; font-family: 'DM Sans', sans-serif; }
+h1, h2, h3, h4, .display { font-family: 'Playfair Display', Georgia, serif; }
+::selection { color: var(--rf-ink); background: var(--rf-gold); }
+
+.site-shell { background: radial-gradient(circle at 72% 4%, rgba(198,130,35,.12), transparent 28rem), var(--rf-ink); }
+.glass { background: rgba(20,20,22,.72); border: 1px solid var(--rf-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.gold-line { border-color: var(--rf-line); }
+.gold-text { color: var(--rf-gold); }
+.gold-gradient { background: linear-gradient(135deg, var(--rf-gold), var(--rf-gold-dark)); }
+.gold-glow { box-shadow: 0 0 60px rgba(229,166,56,.12); }
+.hero-overlay { background: linear-gradient(90deg, rgba(11,11,12,.97) 0%, rgba(11,11,12,.73) 42%, rgba(11,11,12,.2) 100%), linear-gradient(0deg, rgba(11,11,12,.65), transparent 45%); }
+.section-kicker { color: var(--rf-gold); font-size: .68rem; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
+.eyebrow { color: var(--rf-muted); font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.btn-gold { background: var(--rf-gold); color: #111; transition: transform .3s ease, box-shadow .3s ease, background .3s ease; }
+.btn-gold:hover { background: #f0b64a; box-shadow: 0 10px 30px rgba(229,166,56,.2); transform: translateY(-2px); }
+.btn-ghost { border: 1px solid rgba(229,166,56,.35); color: #fff; transition: transform .3s ease, background .3s ease, border .3s ease; }
+.btn-ghost:hover { background: rgba(229,166,56,.1); border-color: var(--rf-gold); transform: translateY(-2px); }
+.image-lift { transition: transform .6s cubic-bezier(.2,.75,.25,1), filter .6s ease; }
+.image-lift:hover { transform: scale(1.04); filter: saturate(1.08); }
+.reveal { transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+.admin-body { background: #0b0b0c; color: #f4f4f5; }
+.admin-sidebar { background: #101012; border-right: 1px solid rgba(255,255,255,.07); }
+.admin-nav-link { color: #a1a1aa; transition: color .2s ease, background .2s ease; }
+.admin-nav-link:hover, .admin-nav-link.active { background: rgba(229,166,56,.1); color: #f2bd58; }
+.admin-card { background: #141416; border: 1px solid rgba(255,255,255,.07); }
+.admin-input, .admin-select, .admin-textarea { width: 100%; border: 1px solid rgba(255,255,255,.11); background: #0f0f11; border-radius: .75rem; color: #fff; padding: .7rem .85rem; outline: none; transition: border .2s ease, box-shadow .2s ease; }
+.admin-input:focus, .admin-select:focus, .admin-textarea:focus { border-color: rgba(229,166,56,.7); box-shadow: 0 0 0 3px rgba(229,166,56,.1); }
+.admin-label { color: #d4d4d8; font-size: .78rem; font-weight: 600; margin-bottom: .4rem; display: block; }
+.admin-table th { color: #71717a; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
+.admin-table td { border-top: 1px solid rgba(255,255,255,.06); color: #d4d4d8; }
+.status-pill { border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .05em; padding: .3rem .6rem; text-transform: uppercase; }
+.status-active, .status-approved, .status-confirmed, .status-present { background: rgba(74,222,128,.1); color: #86efac; }
+.status-pending, .status-generated, .status-late { background: rgba(250,204,21,.1); color: #fde047; }
+.status-inactive, .status-cancelled, .status-rejected, .status-absent { background: rgba(248,113,113,.1); color: #fca5a5; }
+.status-draft, .status-completed { background: rgba(161,161,170,.12); color: #d4d4d8; }
+.chart-bar { background: linear-gradient(180deg, #e5a638, #7d4f1d); border-radius: .3rem .3rem 0 0; min-height: .25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .reveal { opacity: 1; transform: none; }
+}
