@@ -19,11 +19,6 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function showAdminLogin(): View
-    {
-        return view('auth.login', ['adminLogin' => true]);
-    }
-
     public function showRegister(): View
     {
         return view('auth.register');
@@ -34,17 +29,17 @@ class AuthController extends Controller
         $credentials = $request->validated();
 
         $credentials = ['email' => $credentials['email'], 'password' => $credentials['password'], 'status' => 'active'];
-        if ($request->routeIs('admin.login.store')) {
-            $credentials[] = fn ($query) => $query->whereHas('role', fn ($role) => $role
-                ->where('slug', '!=', 'customer')
-                ->whereHas('permissions', fn ($permission) => $permission->where('slug', 'dashboard.view')));
-        }
+        // The assigned database role determines access on both login endpoints.
+        $credentials[] = fn ($query) => $query->whereHas('role', fn ($role) => $role
+            ->where('slug', 'customer')
+            ->orWhereHas('permissions', fn ($permission) => $permission->where('slug', 'dashboard.view')));
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withInput($request->only('email', 'remember'))->withErrors(['email' => 'Those credentials do not match our records.']);
+            return redirect()->route('login')->withInput($request->only('email', 'remember'))->withErrors(['email' => 'Those credentials do not match our records.']);
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
         $user = $request->user();
         abort_unless($user instanceof User, 401);
         $request->session()->put('auth.version', $user->auth_version);
@@ -59,7 +54,7 @@ class AuthController extends Controller
             return redirect()->route('home');
         }
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->route('admin.dashboard');
     }
 
     public function register(Request $request): RedirectResponse
@@ -73,6 +68,8 @@ class AuthController extends Controller
         $user = User::create($data + ['role_id' => $customerRole->id, 'status' => 'active']);
         Auth::login($user);
         $request->session()->regenerate();
+
+        $request->session()->put('auth.version', $user->auth_version);
 
         return redirect()->route('home')->with('success', 'Your Restfood account is ready.');
     }
@@ -106,6 +103,7 @@ class AuthController extends Controller
         $user->save();
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', $user->getAuthPassword());
+        $request->session()->put('auth.version', $user->auth_version);
         $logger->log('users', 'password_updated', $user->name.' changed their password.');
 
         return redirect()->route($user->hasPermission('dashboard.view') ? 'admin.dashboard' : 'home')->with('success', 'Your password has been updated.');

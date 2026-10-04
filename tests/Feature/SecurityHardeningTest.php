@@ -62,7 +62,7 @@ class SecurityHardeningTest extends TestCase
         $this->assertTrue(Storage::disk('local')->exists($path));
         $this->assertFalse(Storage::disk('public')->exists($path));
         $this->assertSame($token, $employee->fresh()->qr_token);
-        $this->get(route('admin.employees.qr', $employee))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.employees.qr', $employee))->assertRedirect(route('login'));
     }
 
     public function test_user_manager_cannot_assign_super_admin_or_reset_super_admin(): void
@@ -117,7 +117,8 @@ class SecurityHardeningTest extends TestCase
             'password_confirmation' => 'new-long-password',
         ])->assertRedirect(route('home'));
         $this->assertFalse($customer->fresh()->must_change_password);
-        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.dashboard'))->assertForbidden();
+        $this->assertAuthenticatedAs($customer);
     }
 
     public function test_gallery_metadata_edit_does_not_hide_the_image(): void
@@ -136,7 +137,7 @@ class SecurityHardeningTest extends TestCase
         $oldHash = $admin->getAuthPassword();
         $admin->update(['password' => 'new-reset-password']);
         $this->actingAs($admin)->withSession(['password_hash_web' => $oldHash])
-            ->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+            ->get(route('admin.dashboard'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
 }

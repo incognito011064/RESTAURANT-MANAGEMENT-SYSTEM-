@@ -32,11 +32,12 @@ Route::post('/reviews', [ReviewController::class, 'store'])->middleware('throttl
 Route::get('/attendance/scan/{token?}', [AttendanceController::class, 'scan'])->name('attendance.scan');
 Route::post('/attendance/record', [AttendanceController::class, 'record'])->middleware('throttle:10,1')->name('attendance.record');
 
+Route::get('/admin/login', fn () => redirect()->route('login'))->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('admin.login.store');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
+
 Route::middleware('guest')->group(function () {
-    Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
-    Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('admin.login.store');
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,10')->name('register.store');
 });

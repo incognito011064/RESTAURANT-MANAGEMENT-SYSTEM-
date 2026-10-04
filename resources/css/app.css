@@ -66,3 +66,48 @@ h1, h2, h3, h4, .display { font-family: 'Playfair Display', Georgia, serif; }
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .reveal { opacity: 1; transform: none; }
 }
+
+/* Responsive navigation, readable content, and keyboard interaction. */
+html { scroll-padding-top: 92px; }
+:focus-visible { outline: 2px solid var(--rf-gold); outline-offset: 4px; }
+#mobile-menu { max-height: calc(100vh - 76px); max-height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; }
+#mobile-menu nav > a { min-height: 44px; display: flex; align-items: center; }
+#mobile-menu nav > .btn-gold, #mobile-menu nav > .btn-ghost { justify-content: center; }
+.site-shell { color: var(--rf-text, #fff); }
+.site-shell main :is(h1, h2, h3, h4) { color: var(--rf-text, #fff); }
+.site-shell :is(.text-zinc-500, .text-zinc-600), .admin-body :is(.text-zinc-500, .text-zinc-600) { color: #a1a1aa; }
+.admin-table th { color: #a1a1aa; font-size: .75rem; }
+.site-shell main, .admin-body main { overflow-wrap: anywhere; }
+.site-shell .grid > *, .admin-body .grid > * { min-width: 0; }
+.admin-sidebar { flex-shrink: 0; max-width: 90vw; }
+.admin-input, .admin-select, .admin-textarea { min-width: 0; }
+[aria-invalid="true"] { border-color: #fca5a5; }
+.cms-social-form { grid-template-columns: minmax(0, 1fr); }
+.table-scroll { max-width: 100%; overscroll-behavior-x: contain; }
+.table-scroll .admin-table :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: #141416; box-shadow: 1px 0 #343438; max-width: 10rem; overflow-wrap: anywhere; }
+[role="dialog"] { overscroll-behavior: contain; }
+#menu-detail-modal { padding-top: 4rem; }
+#menu-detail-modal > div { margin-top: 0; }
+#menu-detail-modal [data-modal-close] { position: fixed; top: .75rem; right: 1rem; z-index: 2; background: #161619; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+@media (min-width: 768px) {
+    .cms-social-form { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+}
+@media (max-width: 639px) {
+    #home { min-height: 0; }
+    #home > .relative { padding-top: 4rem; padding-bottom: 5rem; }
+    .site-shell main > section.py-24 { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+    #story > .grid > .relative { min-height: 340px; }
+    #story > .grid > .relative > div:first-child { height: 280px; }
+    #story > .grid > .relative > div:nth-child(2) { height: 180px; }
+    .rf-brand-text { letter-spacing: .12em; overflow-wrap: anywhere; }
+    .site-shell header > div:first-child > a { min-width: 0; }
+    .site-shell header [data-menu-toggle] { flex-shrink: 0; }
+}
+
+/* Keep supporting copy legible without changing button or status colors. */
+.site-shell main :is([class~="text-[9px]"], [class~="text-[10px]"]),
+.admin-body main :is([class~="text-[9px]"], [class~="text-[10px]"]) { font-size: .75rem; line-height: 1.5; }
+.table-scroll .admin-table :is(th, td):first-child { min-width: 7rem; }
+@media (max-width: 639px) {
+    .table-scroll .admin-table :is(th, td):first-child { padding-left: .75rem; padding-right: .75rem; }
+}

@@ -27,7 +27,7 @@ class EnsureActiveSession
                     abort(401, 'Unauthenticated.');
                 }
 
-                return redirect()->route($request->is('admin', 'admin/*', 'account/*') ? 'admin.login' : 'login');
+                return redirect()->route('login');
             }
             $request->session()->put('auth.version', $user->auth_version);
             Auth::setUser($user);

@@ -16,17 +16,18 @@ class AdminAccessTest extends TestCase
     public function test_guests_are_redirected_from_admin_modules(): void
     {
         foreach (['admin.dashboard', 'admin.users.index', 'admin.roles.index', 'admin.employees.index', 'admin.payroll.index', 'admin.media.index', 'admin.reports.index'] as $route) {
-            $this->get(route($route))->assertRedirect(route('admin.login'));
+            $this->get(route($route))->assertRedirect(route('login'));
         }
-        $this->post(route('admin.users.store'), [])->assertRedirect(route('admin.login'));
+        $this->post(route('admin.users.store'), [])->assertRedirect(route('login'));
     }
 
-    public function test_customer_credentials_cannot_log_in_through_admin_form(): void
+    public function test_legacy_login_endpoint_routes_customers_home_without_admin_access(): void
     {
         $this->from(route('admin.login'))->post(route('admin.login.store'), [
             'email' => 'guest@restfood.test', 'password' => 'password',
-        ])->assertRedirect(route('admin.login'))->assertSessionHasErrors('email');
-        $this->assertGuest();
+        ])->assertRedirect(route('home'));
+        $this->assertAuthenticated();
+        $this->get(route('admin.dashboard'))->assertForbidden();
     }
 
     public function test_customers_are_denied_even_with_accidentally_granted_permissions(): void
@@ -56,6 +57,18 @@ class AdminAccessTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_admin_password_change_keeps_the_current_session_authenticated(): void
+    {
+        $this->post(route('admin.login.store'), ['email' => 'admin@restfood.test', 'password' => 'password'])
+            ->assertRedirect(route('admin.account.password.edit'));
+        $this->put(route('admin.account.password.update'), [
+            'current_password' => 'password', 'password' => 'A-new-password123!',
+            'password_confirmation' => 'A-new-password123!',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->get(route('admin.dashboard'))->assertOk();
+        $this->assertAuthenticated();
+    }
+
     public function test_authorized_staff_retain_permission_scoped_access(): void
     {
         $this->post(route('admin.login.store'), ['email' => 'manager@restfood.test', 'password' => 'password'])
@@ -63,10 +76,23 @@ class AdminAccessTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk();
     }
 
-    public function test_public_button_and_admin_form_are_explicit(): void
+    public function test_signed_in_users_can_open_and_submit_admin_login(): void
     {
-        $this->get(route('home'))->assertDontSee('Admin login')->assertDontSee(route('admin.login'));
-        $this->get(route('admin.login'))->assertOk()->assertSee('For authorized administrators and staff only.')
-            ->assertSee(route('admin.login.store'))->assertDontSee('Create a guest account');
+        foreach (['admin@restfood.test', 'guest@restfood.test'] as $email) {
+            $user = User::where('email', $email)->firstOrFail();
+            $this->actingAs($user)->withSession(['auth.version' => $user->auth_version, 'password_hash_web' => $user->getAuthPassword()])
+                ->get(route('login'))->assertOk()->assertSee('Email address');
+            $this->post(route('admin.login.store'), ['email' => 'manager@restfood.test', 'password' => 'password'])
+                ->assertRedirect(route('admin.dashboard'));
+            $this->assertAuthenticatedAs(User::where('email', 'manager@restfood.test')->firstOrFail());
+            $this->get(route('admin.dashboard'))->assertOk();
+        }
+    }
+
+    public function test_public_links_use_the_shared_form_and_legacy_url_redirects(): void
+    {
+        $this->get(route('home'))->assertSee(route('login'))->assertDontSee(route('admin.login'));
+        $this->get(route('admin.login'))->assertRedirect(route('login'));
+        $this->get(route('login'))->assertOk()->assertSee(route('login.store'))->assertSee('Create a guest account')->assertDontSee('Admin login');
     }
 }

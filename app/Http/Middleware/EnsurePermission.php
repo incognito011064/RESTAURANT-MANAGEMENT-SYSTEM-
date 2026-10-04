@@ -15,7 +15,7 @@ class EnsurePermission
         $user = Auth::user();
 
         if (! $user) {
-            return redirect()->route('admin.login');
+            return redirect()->route('login');
         }
 
         if ($user->status !== 'active' || $user->role?->slug === 'customer' || ! Gate::forUser($user)->allows('permission', $permission)) {

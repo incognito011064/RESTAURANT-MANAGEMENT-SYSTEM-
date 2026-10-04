@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('offers:expire')->dailyAt('00:10');
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route($request->is('admin', 'admin/*') ? 'admin.login' : 'login'));
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route('login'));
         $middleware->prepend(\App\Http\Middleware\RequireHttps::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->web(append: [\App\Http\Middleware\EnsureActiveSession::class, \Illuminate\Session\Middleware\AuthenticateSession::class]);

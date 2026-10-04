@@ -26,7 +26,7 @@
         <div class="min-w-0 flex-1">
             <header class="flex h-[76px] items-center justify-between border-b border-white/10 bg-[#0e0e10] px-4 sm:px-6 lg:px-8"><div class="flex items-center gap-3"><button class="rounded-lg border border-white/10 p-2 text-zinc-300 lg:hidden" data-menu-toggle="#admin-sidebar" aria-label="Open sidebar"><i data-lucide="menu" class="h-5 w-5"></i></button><div><p class="eyebrow hidden sm:block">{{ now()->format('l, F j, Y') }}</p><h1 class="text-lg font-semibold text-white">@yield('heading', 'Dashboard')</h1></div></div><div class="flex items-center gap-4"><a href="{{ route('home') }}" class="hidden text-xs text-zinc-500 hover:text-[var(--rf-gold)] sm:block">{{ $siteSettings['site_name'] ?? 'Restfood' }}</a><div class="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(229,166,56,.15)] text-xs font-bold text-[var(--rf-gold)]">{{ auth()->user()->initials() }}</div></div></header>
             @if (session('success'))<div data-auto-dismiss class="mx-4 mt-4 rounded-xl border border-emerald-400/20 bg-[#132119] px-4 py-3 text-sm text-emerald-200 sm:mx-6 lg:mx-8">{{ session('success') }}</div>@endif
-            @if ($errors->any())<div data-auto-dismiss class="mx-4 mt-4 rounded-xl border border-red-400/20 bg-[#291517] px-4 py-3 text-sm text-red-200 sm:mx-6 lg:mx-8">{{ $errors->first() }}</div>@endif
+            @if ($errors->any())<div role="alert" class="mx-4 mt-4 rounded-xl border border-red-400/20 bg-[#291517] px-4 py-3 text-sm text-red-200 sm:mx-6 lg:mx-8"><ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
             <main class="p-4 sm:p-6 lg:p-8">@yield('content')</main>
         </div>
     </div>

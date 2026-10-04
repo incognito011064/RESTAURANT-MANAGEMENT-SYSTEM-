@@ -40,7 +40,7 @@ class SystemRegressionTest extends TestCase
 
     public function test_public_and_record_detail_pages_render(): void
     {
-        foreach (['home', 'menu.index', 'reservations.create', 'login', 'admin.login', 'register', 'attendance.scan', 'sitemap'] as $name) {
+        foreach (['home', 'menu.index', 'reservations.create', 'login', 'register', 'attendance.scan', 'sitemap'] as $name) {
             $this->get(route($name))->assertOk();
         }
         $this->loginAdmin();
