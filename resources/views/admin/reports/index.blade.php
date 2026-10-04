@@ -9,7 +9,7 @@
     </div>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([['Attendance records','attendance','scan-line'],['Net payroll','payroll','wallet-cards'],['Active employees','employees','contact-round'],['Reviews received','reviews','star']] as [$label, $key, $icon])
-            <div class="admin-card rounded-2xl p-5"><i data-lucide="{{ $icon }}" class="h-4 w-4 text-[var(--rf-gold)]"></i><p class="mt-5 text-2xl font-semibold text-zinc-100">{{ $key === 'payroll' ? '$'.money($summary[$key]) : number_format($summary[$key]) }}</p><p class="mt-1 text-xs text-zinc-600">{{ $label }}</p></div>
+            <div class="admin-card rounded-2xl p-5"><i data-lucide="{{ $icon }}" class="h-4 w-4 text-[var(--rf-gold)]"></i><p class="mt-5 text-2xl font-semibold text-zinc-100">{{ $key === 'payroll' ? ($restaurantSettings['currency_symbol'] ?? '₱').money($summary[$key]) : number_format($summary[$key]) }}</p><p class="mt-1 text-xs text-zinc-600">{{ $label }}</p></div>
         @endforeach
     </div>
     <div class="grid gap-6 xl:grid-cols-2">
@@ -22,7 +22,7 @@
         <div class="admin-card overflow-hidden rounded-2xl">
             <div class="flex items-center justify-between border-b border-white/10 p-5 sm:p-6"><div><p class="eyebrow">Period & employee</p><h3 class="mt-1 text-xl">Payroll report</h3></div><a href="{{ route('admin.reports.payroll.csv') }}" class="text-xs text-[var(--rf-gold)]">Download CSV</a></div>
             <div class="max-h-[430px] overflow-auto"><table class="admin-table w-full min-w-[650px] text-left text-sm"><thead><tr><th class="px-5 py-3">Employee</th><th class="px-5 py-3">Period</th><th class="px-5 py-3">Deductions</th><th class="px-5 py-3">Net pay</th></tr></thead><tbody>
-                @forelse ($payroll as $row)<tr><td class="px-5 py-3 text-zinc-300">{{ $row->employee->full_name }}</td><td class="px-5 py-3 text-zinc-500">{{ $row->period->name }}</td><td class="px-5 py-3 text-zinc-500">{{ money($row->deductions + $row->absence_deduction + $row->late_deduction) }}</td><td class="px-5 py-3 text-[var(--rf-gold)]">{{ money($row->net_pay) }}</td></tr>@empty<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-zinc-600">No payroll records in range.</td></tr>@endforelse
+                @forelse ($payroll as $row)<tr><td class="px-5 py-3 text-zinc-300">{{ $row->employee->full_name }}</td><td class="px-5 py-3 text-zinc-500">{{ $row->period->name }}</td><td class="px-5 py-3 text-zinc-500">{{ $restaurantSettings['currency_symbol'] ?? '₱' }}{{ money($row->deductions + $row->absence_deduction + $row->late_deduction) }}</td><td class="px-5 py-3 text-[var(--rf-gold)]">{{ $restaurantSettings['currency_symbol'] ?? '₱' }}{{ money($row->net_pay) }}</td></tr>@empty<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-zinc-600">No payroll records in range.</td></tr>@endforelse
             </tbody></table></div>
         </div>
     </div>

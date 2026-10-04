@@ -11,6 +11,8 @@ use App\Models\Offer;
 use App\Models\PayrollPeriod;
 use App\Models\Reservation;
 use App\Models\ReservationSeat;
+use App\Models\RestaurantSetting;
+use App\Models\Review;
 use App\Models\User;
 use App\Services\PayrollService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +55,18 @@ class SystemRegressionTest extends TestCase
         $this->get(route('admin.offers.edit', Offer::firstOrFail()))->assertOk();
     }
 
+    public function test_currency_displays_as_pesos_even_when_old_dollar_setting_exists(): void
+    {
+        RestaurantSetting::updateOrCreate(['key' => 'currency_symbol'], ['value' => '$', 'type' => 'text']);
+
+        $this->get(route('home'))->assertOk()->assertSee('₱');
+        $this->get(route('menu.index'))->assertOk()->assertSee('₱');
+        $this->loginAdmin();
+        Offer::firstOrFail()->update(['discount' => 25, 'discount_type' => 'amount']);
+        $this->get(route('admin.offers.index'))->assertOk()->assertSee('₱25.00 off');
+        $this->get(route('admin.reports.index'))->assertOk()->assertSee('₱0.00');
+    }
+
     public function test_empty_image_input_preserves_existing_chef_photo(): void
     {
         $this->loginAdmin();
@@ -72,6 +86,21 @@ class SystemRegressionTest extends TestCase
         $cancelled = Reservation::factory()->create($data + ['status' => 'cancelled']);
         $this->patch(route('admin.reservations.update', $cancelled), ['status' => 'confirmed'])->assertSessionHasErrors('status');
         $this->assertSame('cancelled', $cancelled->fresh()->status);
+    }
+
+    public function test_dashboard_shows_pending_reservation_and_review_decision_popups(): void
+    {
+        $manager = User::where('email', 'manager@restfood.test')->firstOrFail();
+        $this->actingAs($manager);
+        Reservation::factory()->create();
+        Review::create(['name' => 'Guest reviewer', 'rating' => 5, 'review' => 'A lovely dinner.']);
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Reservations need a decision')
+            ->assertSee(route('admin.reservations.index', ['status' => 'pending']))
+            ->assertSee('Reviews need moderation')
+            ->assertSee(route('admin.reviews.index', ['status' => 'pending']));
     }
 
     public function test_archived_employees_remain_available_in_historical_reports(): void
@@ -95,6 +124,7 @@ class SystemRegressionTest extends TestCase
         $employee->attendances()->create(['attendance_date' => '2030-01-02', 'status' => 'absent']);
         $period = PayrollPeriod::create(['name' => 'Regression', 'starts_at' => '2030-01-01', 'ends_at' => '2030-01-02', 'status' => 'draft']);
         app(PayrollService::class)->generate($period);
+        $this->get(route('admin.dashboard'))->assertSee('Payroll approval required')->assertSee('Review payroll');
         $payroll = $period->payrolls()->where('employee_id', $employee->id)->firstOrFail();
         $this->assertEquals(800, $payroll->net_pay);
         $this->assertEquals(1, $payroll->absence_days);

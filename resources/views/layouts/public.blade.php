@@ -85,9 +85,9 @@
             <div><p class="eyebrow mb-4">Visit us</p><p class="whitespace-pre-line text-sm leading-7 text-zinc-400">{{ $restaurantSettings['address'] ?? '' }}<br>{{ $restaurantSettings['phone'] ?? '' }}<br>{{ $restaurantSettings['email'] ?? '' }}</p></div>
             <div><p class="eyebrow mb-4">Opening hours</p><p class="whitespace-pre-line text-sm leading-7 text-zinc-400">{{ $restaurantSettings['opening_hours'] ?? '' }}</p></div>
         </div>
-        <div class="mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/10 px-4 py-6 text-[11px] uppercase tracking-[.12em] text-zinc-600 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8"><span>© {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Restfood' }}. All rights reserved.</span><span>Fire · Field · Table</span></div>
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/10 px-4 py-6 text-[11px] uppercase tracking-[.12em] text-zinc-600 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8"><span>Â© {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Restfood' }}. All rights reserved.</span><span>Fire Â· Field Â· Table</span></div>
     </footer>
-    <script data-currency-symbol="{{ $restaurantSettings['currency_symbol'] ?? '$' }}">
+    <script data-currency-symbol="{{ $restaurantSettings['currency_symbol'] ?? '₱' }}">
         window.restfoodCurrency = document.currentScript.dataset.currencySymbol;
     </script>
     <script src="https://unpkg.com/lucide@latest"></script>

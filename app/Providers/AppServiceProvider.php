@@ -51,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
                 // The application can still render the installation/error pages before migrations run.
             }
 
+            $restaurant['currency_symbol'] = '₱';
+
             $view->with('siteSettings', $settings)->with('restaurantSettings', $restaurant)->with('socialLinks', $socialLinks);
         });
     }

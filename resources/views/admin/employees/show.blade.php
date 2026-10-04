@@ -5,7 +5,7 @@
 <div class="space-y-6">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-            <p class="eyebrow">{{ $employee->employee_id }} · {{ $employee->department?->name ?? 'Team member' }}</p>
+            <p class="eyebrow">{{ $employee->employee_id }} Â· {{ $employee->department?->name ?? 'Team member' }}</p>
             <h2 class="mt-2 text-3xl font-semibold">{{ $employee->full_name }}</h2>
             <p class="mt-2 text-sm text-zinc-500">{{ $employee->position?->name ?? $employee->role_title }}</p>
         </div>
@@ -22,13 +22,13 @@
     <div class="grid gap-5 lg:grid-cols-[1fr_.8fr]">
         <div class="min-w-0 space-y-5">
             <div class="admin-card grid gap-5 rounded-2xl p-5 sm:grid-cols-2 sm:p-7">
-                <div><p class="eyebrow">Email</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->email ?? '—' }}</p></div>
-                <div><p class="eyebrow">Phone</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->phone ?? '—' }}</p></div>
-                <div><p class="eyebrow">Hire date</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->hire_date?->format('M j, Y') ?? '—' }}</p></div>
-                <div><p class="eyebrow">Daily rate</p><p class="mt-2 text-sm text-[var(--rf-gold)]">{{ $restaurantSettings['currency_symbol'] ?? '$' }}{{ money($employee->daily_rate) }}</p></div>
-                <div class="sm:col-span-2"><p class="eyebrow">Address</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->address ?? '—' }}</p></div>
-                <div><p class="eyebrow">Emergency contact</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->emergency_name ?? '—' }}</p></div>
-                <div><p class="eyebrow">Emergency phone</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->emergency_phone ?? '—' }}</p></div>
+                <div><p class="eyebrow">Email</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->email ?? 'â€”' }}</p></div>
+                <div><p class="eyebrow">Phone</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->phone ?? 'â€”' }}</p></div>
+                <div><p class="eyebrow">Hire date</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->hire_date?->format('M j, Y') ?? 'â€”' }}</p></div>
+                <div><p class="eyebrow">Daily rate</p><p class="mt-2 text-sm text-[var(--rf-gold)]">{{ $restaurantSettings['currency_symbol'] ?? '₱' }}{{ money($employee->daily_rate) }}</p></div>
+                <div class="sm:col-span-2"><p class="eyebrow">Address</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->address ?? 'â€”' }}</p></div>
+                <div><p class="eyebrow">Emergency contact</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->emergency_name ?? 'â€”' }}</p></div>
+                <div><p class="eyebrow">Emergency phone</p><p class="mt-2 text-sm text-zinc-300">{{ $employee->emergency_phone ?? 'â€”' }}</p></div>
             </div>
 
             <div class="admin-card overflow-hidden rounded-2xl">
@@ -64,7 +64,7 @@
                         @forelse($employee->allowances as $allowance)
                         <div class="flex items-center justify-between rounded-lg border border-white/5 px-3 py-2 text-sm">
                             <span class="text-zinc-300">{{ $allowance->label }} @if($allowance->is_recurring)<span class="ml-2 text-[10px] uppercase tracking-wider text-zinc-600">recurring</span>@endif</span>
-                            <span class="flex items-center gap-2 text-zinc-300">+{{ $restaurantSettings['currency_symbol'] ?? '$' }}{{ money($allowance->amount) }}
+                            <span class="flex items-center gap-2 text-zinc-300">+{{ $restaurantSettings['currency_symbol'] ?? '₱' }}{{ money($allowance->amount) }}
                                 <form method="POST" action="{{ route('admin.employees.allowances.destroy', $allowance) }}" onsubmit="return confirm('Remove this allowance?')">
                                     @csrf @method('DELETE')
                                     <button class="text-[11px] text-red-300/70 hover:text-red-300">Remove</button>
@@ -78,7 +78,7 @@
                         @forelse($employee->deductions as $deduction)
                         <div class="flex items-center justify-between rounded-lg border border-white/5 px-3 py-2 text-sm">
                             <span class="text-zinc-300">{{ $deduction->label }} @if($deduction->is_recurring)<span class="ml-2 text-[10px] uppercase tracking-wider text-zinc-600">recurring</span>@endif</span>
-                            <span class="flex items-center gap-2 text-zinc-300">−{{ $restaurantSettings['currency_symbol'] ?? '$' }}{{ money($deduction->amount) }}
+                            <span class="flex items-center gap-2 text-zinc-300">âˆ’{{ $restaurantSettings['currency_symbol'] ?? '₱' }}{{ money($deduction->amount) }}
                                 <form method="POST" action="{{ route('admin.employees.deductions.destroy', $deduction) }}" onsubmit="return confirm('Remove this deduction?')">
                                     @csrf @method('DELETE')
                                     <button class="text-[11px] text-red-300/70 hover:text-red-300">Remove</button>
@@ -109,8 +109,8 @@
                         @forelse($employee->attendances as $attendance)
                             <tr>
                                 <td class="px-5 py-3 text-zinc-400">{{ $attendance->attendance_date->format('M j, Y') }}</td>
-                                <td class="px-5 py-3 text-zinc-400">{{ $attendance->time_in?->format('g:i A') ?? '—' }}</td>
-                                <td class="px-5 py-3 text-zinc-400">{{ $attendance->time_out?->format('g:i A') ?? '—' }}</td>
+                                <td class="px-5 py-3 text-zinc-400">{{ $attendance->time_in?->format('g:i A') ?? 'â€”' }}</td>
+                                <td class="px-5 py-3 text-zinc-400">{{ $attendance->time_out?->format('g:i A') ?? 'â€”' }}</td>
                                 <td class="px-5 py-3"><span class="status-pill status-{{ $attendance->status }}">{{ $attendance->status }}</span></td>
                             </tr>
                         @empty

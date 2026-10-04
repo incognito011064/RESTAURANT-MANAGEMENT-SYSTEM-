@@ -7,6 +7,12 @@
     @stack('head')
 </head>
 <body class="admin-body min-h-screen antialiased">
+    <div id="admin-loading" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="status" aria-live="polite">
+        <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#161619] px-5 py-4 text-sm text-zinc-200 shadow-2xl">
+            <span class="h-5 w-5 animate-spin rounded-full border-2 border-[var(--rf-gold)] border-r-transparent" aria-hidden="true"></span>
+            <span>Processing your request…</span>
+        </div>
+    </div>
     <div class="flex min-h-screen">
         <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-black/70 lg:hidden" data-menu-toggle="#admin-sidebar"></div>
         <aside id="admin-sidebar" class="admin-sidebar fixed inset-y-0 left-0 z-40 flex w-[260px] -translate-x-full flex-col transition-transform duration-300 lg:static lg:translate-x-0">

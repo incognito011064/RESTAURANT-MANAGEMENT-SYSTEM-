@@ -1,6 +1,37 @@
 ﻿import './bootstrap';
 
 document.addEventListener('DOMContentLoaded', () => {
+    const loadingOverlay = document.querySelector('#admin-loading');
+    if (loadingOverlay) {
+        const resetLoadingState = () => {
+            loadingOverlay.classList.add('hidden');
+            loadingOverlay.classList.remove('flex');
+            document.querySelectorAll('form[aria-busy="true"]').forEach(form => {
+                form.removeAttribute('aria-busy');
+                form.querySelectorAll('[data-loading-disabled="true"]').forEach(button => {
+                    button.disabled = false;
+                    button.removeAttribute('data-loading-disabled');
+                });
+            });
+        };
+        window.addEventListener('pageshow', resetLoadingState);
+        document.querySelectorAll('form').forEach(form => form.addEventListener('submit', event => {
+            if (event.defaultPrevented || form.method.toLowerCase() === 'get' || form.dataset.noLoading !== undefined) return;
+            form.setAttribute('aria-busy', 'true');
+            form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])').forEach(button => {
+                if (!button.disabled) {
+                    button.disabled = true;
+                    button.dataset.loadingDisabled = 'true';
+                }
+            });
+            loadingOverlay.classList.remove('hidden');
+            loadingOverlay.classList.add('flex');
+        }));
+    }
+    document.querySelectorAll('[data-decision-dismiss]').forEach(button => button.addEventListener('click', () => {
+        button.closest('[data-decision-popup]')?.remove();
+    }));
+
     const toggles = [...document.querySelectorAll('[data-menu-toggle]')];
     const setMenu = (target, open, restore = false) => {
         const sidebar = target.id === 'admin-sidebar';
@@ -76,6 +107,10 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (mobileMenu && !mobileMenu.classList.contains('hidden')) setMenu(mobileMenu, false, true);
             else if (sidebar && !desktopSidebar.matches && !sidebar.classList.contains('-translate-x-full')) setMenu(sidebar, false, true);
         }
+        if (activeDialog === modal && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            navigateDish(event.key === 'ArrowRight' ? 1 : -1);
+        }
         if (event.key !== 'Tab' || !activeDialog) return;
         const elements = focusable(activeDialog);
         const first = elements[0], last = elements.at(-1);
@@ -99,7 +134,42 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
 
     const modal = document.querySelector('#menu-detail-modal');
+    const menuCards = [...document.querySelectorAll('[data-menu-item]')];
     let currentCard;
+    let currentIndex = -1;
+    const modalPanel = modal?.querySelector('.max-w-3xl');
+    let previousDishButton;
+    let nextDishButton;
+    if (modalPanel) {
+        modalPanel.classList.add('relative');
+        const navigation = document.createElement('div');
+        navigation.className = 'flex items-center justify-between border-b border-white/10 px-5 py-3';
+        previousDishButton = document.createElement('button');
+        previousDishButton.type = 'button';
+        previousDishButton.textContent = '← Previous dish';
+        previousDishButton.setAttribute('aria-label', 'Previous dish');
+        previousDishButton.className = 'rounded-lg px-3 py-2 text-sm text-[var(--rf-gold)] hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40';
+        nextDishButton = document.createElement('button');
+        nextDishButton.type = 'button';
+        nextDishButton.textContent = 'Next dish →';
+        nextDishButton.setAttribute('aria-label', 'Next dish');
+        nextDishButton.className = 'rounded-lg px-3 py-2 text-sm text-[var(--rf-gold)] hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40';
+        navigation.append(previousDishButton, nextDishButton);
+        modalPanel.prepend(navigation);
+        modalPanel.style.touchAction = 'pan-y';
+    }
+    const updateDishNavigation = () => {
+        if (previousDishButton) previousDishButton.disabled = currentIndex <= 0;
+        if (nextDishButton) nextDishButton.disabled = currentIndex < 0 || currentIndex >= menuCards.length - 1;
+    };
+    const navigateDish = direction => {
+        const nextIndex = currentIndex + direction;
+        if (nextIndex < 0 || nextIndex >= menuCards.length) return;
+        currentIndex = nextIndex;
+        currentCard = menuCards[currentIndex];
+        updateDishNavigation();
+        loadDish(currentCard);
+    };
     const loadDish = async card => {
         requestController?.abort();
         const controller = new AbortController();
@@ -122,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modal.querySelector('[data-detail-name]').textContent = item.name;
             modal.querySelector('[data-detail-description]').textContent = item.description || '';
             modal.querySelector('[data-detail-ingredients]').textContent = item.ingredients || "Prepared with the season's best ingredients.";
-            modal.querySelector('[data-detail-price]').textContent = `${window.restfoodCurrency || '$'}${Number(item.price).toFixed(2)}`;
+            modal.querySelector('[data-detail-price]').textContent = `${window.restfoodCurrency || '₱'}${Number(item.price).toFixed(2)}`;
             modal.querySelector('[data-detail-time]').textContent = item.preparation_time ? `${item.preparation_time} min preparation` : 'Prepared to order';
             image.src = item.image || card.querySelector('img')?.src || '';
             image.alt = item.name;
@@ -133,12 +203,32 @@ document.addEventListener('DOMContentLoaded', () => {
             retry.classList.remove('hidden');
         } finally { clearTimeout(timeout); }
     };
-    document.querySelectorAll('[data-menu-item]').forEach(card => card.addEventListener('click', event => {
+    menuCards.forEach(card => card.addEventListener('click', event => {
         if (!modal) return;
         currentCard = card;
+        currentIndex = menuCards.indexOf(card);
+        updateDishNavigation();
         openDialog(modal, card.querySelector('[data-dish-open]'));
         loadDish(card);
     }));
+    previousDishButton?.addEventListener('click', () => navigateDish(-1));
+    nextDishButton?.addEventListener('click', () => navigateDish(1));
+    if (modalPanel) {
+        let swipeStart = null;
+        modalPanel.addEventListener('pointerdown', event => {
+            if (!event.isPrimary || event.target.closest('button, a')) return;
+            swipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+        });
+        modalPanel.addEventListener('pointerup', event => {
+            if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+            const deltaX = event.clientX - swipeStart.x;
+            const deltaY = event.clientY - swipeStart.y;
+            swipeStart = null;
+            if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+            navigateDish(deltaX < 0 ? 1 : -1);
+        });
+        modalPanel.addEventListener('pointercancel', () => { swipeStart = null; });
+    }
     modal?.querySelector('[data-detail-retry]')?.addEventListener('click', () => { if (currentCard) loadDish(currentCard); });
     document.querySelectorAll('[data-auto-dismiss]').forEach(element => setTimeout(() => element.remove(), 5000));
     if (window.lucide) window.lucide.createIcons();

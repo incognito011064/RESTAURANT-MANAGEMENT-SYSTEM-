@@ -284,7 +284,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'opening_hours', 'value' => "Tuesday - Thursday 5:00 PM - 10:00 PM\nFriday - Saturday 5:00 PM - 11:00 PM\nSunday 11:00 AM - 4:00 PM"],
             ['key' => 'latitude', 'value' => '40.7218'],
             ['key' => 'longitude', 'value' => '-74.0025'],
-            ['key' => 'currency_symbol', 'value' => '$'],
+            ['key' => 'currency_symbol', 'value' => '₱'],
         ] as $setting) {
             RestaurantSetting::updateOrCreate(['key' => $setting['key']], $setting + ['type' => 'text']);
         }
