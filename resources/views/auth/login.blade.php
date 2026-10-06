@@ -8,6 +8,5 @@
     <label class="flex items-center gap-2 text-xs text-zinc-500"><input type="checkbox" name="remember" value="1" @checked(old('remember')) class="accent-[var(--rf-gold)]"> Remember me</label>
     <button type="submit" class="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-[.15em]">Sign in <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
 </form>
-<p class="mt-6 text-center text-sm text-zinc-400">New here? <a href="{{ route('register') }}" class="text-[var(--rf-gold)] hover:underline">Create a guest account</a></p>
 <p class="mt-3 text-center"><a href="{{ route('home') }}" class="text-xs uppercase tracking-[.14em] text-zinc-600 hover:text-zinc-300">Return to website</a></p>
 @endsection

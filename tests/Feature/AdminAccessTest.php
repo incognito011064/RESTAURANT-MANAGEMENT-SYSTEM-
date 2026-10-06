@@ -93,6 +93,6 @@ class AdminAccessTest extends TestCase
     {
         $this->get(route('home'))->assertSee(route('login'))->assertDontSee(route('admin.login'));
         $this->get(route('admin.login'))->assertRedirect(route('login'));
-        $this->get(route('login'))->assertOk()->assertSee(route('login.store'))->assertSee('Create a guest account')->assertDontSee('Admin login');
+        $this->get(route('login'))->assertOk()->assertSee(route('login.store'))->assertDontSee('Create a guest account')->assertDontSee(route('register'))->assertDontSee('Admin login');
     }
 }

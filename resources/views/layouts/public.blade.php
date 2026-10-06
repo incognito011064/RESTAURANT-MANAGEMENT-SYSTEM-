@@ -32,18 +32,18 @@
             </nav>
             <div class="hidden items-center gap-3 xl:flex">
                 <a href="{{ route('reservations.create') }}" class="btn-gold rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-[.14em]">Book a table</a>
+                @unless(auth()->check() && auth()->user()->hasPermission('dashboard.view'))
                 <a href="{{ route('login') }}" class="btn-ghost rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-[.14em]">Login</a>
-                @guest
-                <a href="{{ route('register') }}" class="btn-ghost rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-[.14em]">Sign up</a>
-                @endguest
+                @endunless
                 @auth
                 @if(auth()->user()->hasPermission('dashboard.view'))
-                <a href="{{ route('admin.dashboard') }}" class="text-xs font-bold text-[var(--rf-gold)]">Dashboard</a>
-                @endif
+                <a href="{{ route('admin.dashboard') }}" class="btn-gold rounded-full px-5 py-2.5 text-center text-[11px] font-bold uppercase tracking-[.14em]">Dashboard</a>
+                @else
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn-ghost rounded-full px-5 py-3 text-xs font-bold uppercase">Log out</button>
                 </form>
+                @endif
                 @endauth
             </div>
             <button class="rounded-lg p-2 text-zinc-300 hover:bg-white/5 xl:hidden" data-menu-toggle="#mobile-menu" aria-label="Open navigation" aria-expanded="false"><i data-lucide="menu" class="h-6 w-6"></i></button>
@@ -54,18 +54,21 @@
                     <a href="{{ route('home').$href }}" class="text-sm font-semibold uppercase tracking-[.16em] text-zinc-300">{{ $label }}</a>
                 @endforeach
                 <a href="{{ route('reservations.create') }}" class="btn-gold mt-2 rounded-full px-5 py-3 text-center text-xs font-bold uppercase tracking-[.14em]">Book a table</a>
+                @unless(auth()->check() && auth()->user()->hasPermission('dashboard.view'))
                 <a href="{{ route('login') }}" class="btn-ghost rounded-full px-5 py-3 text-center text-xs font-bold uppercase tracking-[.14em]">Login</a>
+                @endunless
                 @guest
                 <a href="{{ route('register') }}" class="btn-ghost rounded-full px-5 py-3 text-center text-xs font-bold uppercase tracking-[.14em]">Sign up</a>
                 @endguest
                 @auth
                 @if(auth()->user()->hasPermission('dashboard.view'))
-                <a href="{{ route('admin.dashboard') }}" class="text-xs font-bold text-[var(--rf-gold)]">Dashboard</a>
-                @endif
+                <a href="{{ route('admin.dashboard') }}" class="btn-gold rounded-full px-5 py-2.5 text-center text-[11px] font-bold uppercase tracking-[.14em]">Dashboard</a>
+                @else
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn-ghost rounded-full px-5 py-3 text-xs font-bold uppercase">Log out</button>
                 </form>
+                @endif
                 @endauth
             </nav>
         </div>
