@@ -178,10 +178,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const retry = modal.querySelector('[data-detail-retry]');
         retry.classList.add('hidden');
         status.textContent = 'Loading dish details…';
-        modal.querySelector('[data-detail-name]').textContent = card.querySelector('h2, h3')?.textContent || 'Dish details';
-        ['description', 'ingredients', 'price', 'time'].forEach(field => { modal.querySelector(`[data-detail-${field}]`).textContent = ''; });
+        modal.querySelector('[data-detail-name]').textContent = card.querySelector('[data-dish-name]')?.textContent || 'Dish details';
+        ['description', 'ingredients', 'price', 'time', 'category', 'tags', 'featured'].forEach(field => { modal.querySelector(`[data-detail-${field}]`).textContent = ''; });
         const image = modal.querySelector('[data-detail-image]');
-        image.src = card.querySelector('img')?.src || '';
+        image.removeAttribute('src');
+        image.classList.add('hidden');
         image.alt = card.querySelector('img')?.alt || '';
         const timeout = setTimeout(() => controller.abort(), 15000);
         try {
@@ -194,7 +195,11 @@ document.addEventListener('DOMContentLoaded', () => {
             modal.querySelector('[data-detail-ingredients]').textContent = item.ingredients || "Prepared with the season's best ingredients.";
             modal.querySelector('[data-detail-price]').textContent = `${window.restfoodCurrency || '₱'}${Number(item.price).toFixed(2)}`;
             modal.querySelector('[data-detail-time]').textContent = item.preparation_time ? `${item.preparation_time} min preparation` : 'Prepared to order';
-            image.src = item.image || card.querySelector('img')?.src || '';
+            modal.querySelector('[data-detail-category]').textContent = item.category?.name || '';
+            modal.querySelector('[data-detail-tags]').textContent = (item.dietary_tags || []).join(' ? ');
+            modal.querySelector('[data-detail-featured]').textContent = item.featured ? "Chef's pick" : '';
+            if (item.image) image.src = item.image;
+            image.classList.toggle('hidden', !item.image);
             image.alt = item.name;
             status.textContent = '';
         } catch {
